@@ -232,7 +232,7 @@ In high-end areas like Hyde Park or Davis Islands, pools are expected. In family
 
 ### Maintenance Reality
 
-Here's what 20+ years in Tampa Bay real estate has taught me: pool maintenance is like lawn care — you can do it yourself or hire it out, but it never stops.
+Here's what 23 years in real estate has taught me: pool maintenance is like lawn care — you can do it yourself or hire it out, but it never stops.
 
 **DIY maintenance:** Plan on 3-4 hours weekly. You'll need to test water chemistry, clean filters, skim debris, and brush surfaces. Monthly deep cleaning adds another 2-3 hours.
 
