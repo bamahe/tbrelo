@@ -10,7 +10,7 @@ except ImportError:
 ROOT = Path(__file__).resolve().parent.parent
 INPUT_CSV  = ROOT / "factcheck_claims_final.csv"
 OUTPUT_CSV = ROOT / "factcheck_verified.csv"
-MODEL = "claude-sonnet-4-5"
+MODEL = "claude-sonnet-5-5"
 
 SYSTEM = """You verify Tampa Bay business+location claims. Use web_search FIRST. Output ONLY a JSON object on one line:
 {"verdict": "VERIFIED"|"WRONG_ADDRESS"|"CLOSED"|"DOES_NOT_EXIST"|"UNKNOWN"|"SKIP", "notes": "...", "correct": "..."}
