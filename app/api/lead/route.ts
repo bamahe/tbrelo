@@ -250,20 +250,34 @@ export async function POST(request: NextRequest) {
     const lead = parsed.data;
 
     /* ---- 4. Supabase insert, the one step that must succeed ---- */
+    /*
+     * This insert had NEVER succeeded. It wrote to `message`, `intent` and
+     * `neighborhood`, none of which exist on this project's leads table, so
+     * PostgREST rejected every row and the route returned 500. Confirmed
+     * against the database: zero rows with source 'tbrelo' have ever existed.
+     *
+     * Note this site points at a DIFFERENT Supabase project than
+     * parrishagent.com, with a different leads schema. The real columns here
+     * are: source, name, email, phone, property_address, city, state,
+     * situation, notes, fub_id, status. Everything the form collects beyond
+     * name/email/phone goes into `notes`.
+     *
+     * `phone` is NOT NULL, so send an empty string rather than null;
+     * InlineCapture always submits a blank phone.
+     */
     const { error: dbError } = await getSupabase().from("leads").insert({
       source: "tbrelo",
       name: lead.name,
       email: lead.email,
-      /*
-       * Empty string, NOT null. The leads table has a NOT NULL constraint on
-       * phone. InlineCapture always sends an empty phone, so `|| null` meant
-       * every lead from that component, across six page types, failed to
-       * save with a 23502 and returned a 500.
-       */
       phone: lead.phone || "",
-      message: lead.message,
-      intent: "relocation",
-      neighborhood: lead.timeline || null,
+      state: "FL",
+      situation: "relocation",
+      notes: [
+        lead.message,
+        lead.timeline && `Timeline: ${lead.timeline}`,
+      ]
+        .filter(Boolean)
+        .join("\n"),
       created_at: new Date().toISOString(),
     });
 
