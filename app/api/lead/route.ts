@@ -254,7 +254,13 @@ export async function POST(request: NextRequest) {
       source: "tbrelo",
       name: lead.name,
       email: lead.email,
-      phone: lead.phone || null,
+      /*
+       * Empty string, NOT null. The leads table has a NOT NULL constraint on
+       * phone. InlineCapture always sends an empty phone, so `|| null` meant
+       * every lead from that component, across six page types, failed to
+       * save with a 23502 and returned a 500.
+       */
+      phone: lead.phone || "",
       message: lead.message,
       intent: "relocation",
       neighborhood: lead.timeline || null,
