@@ -1,11 +1,16 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef } from 'react'
+import { HONEYPOT_FIELD } from '@/lib/bot-defense'
 
 // Inline email capture — drops into blog posts or pillar pages
 // Collects name + email + timeline, posts to /api/lead/
 export default function InlineCapture() {
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
+
+  // When this form mounted. The server rejects submissions filled in under
+  // three seconds, which no human does.
+  const renderedAt = useRef(Date.now())
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -24,7 +29,15 @@ export default function InlineCapture() {
           phone: '',
           message: 'Inline capture — requested relocation guide',
           timeline: data.get('timeline'),
-          turnstileToken: 'BYPASS_FOR_INTERNAL_TEST',
+          /*
+           * This used to send turnstileToken: 'BYPASS_FOR_INTERNAL_TEST',
+           * a string the API accepted as a valid token. It was a published
+           * password that disabled bot protection on every page carrying
+           * this form. The server now runs its own checks instead, see
+           * lib/bot-defense.ts.
+           */
+          [HONEYPOT_FIELD]: data.get(HONEYPOT_FIELD) || '',
+          renderedAt: renderedAt.current,
         }),
       })
       if (!res.ok) throw new Error()
@@ -52,7 +65,12 @@ export default function InlineCapture() {
       <p className="text-sm text-brand-slate mb-4">
         Get personalized neighborhood recommendations, cost comparisons, and insider tips from Barrett Henry — 23+ years of real estate experience.
       </p>
-      <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2">
+      <form onSubmit={handleSubmit} className="relative flex flex-col sm:flex-row gap-2">
+        {/* Honeypot. Hidden from people and screen readers; bots fill it. */}
+        <div aria-hidden="true" className="absolute left-[-9999px] top-[-9999px] h-0 w-0 overflow-hidden">
+          <label htmlFor="inline-company">Company (leave blank)</label>
+          <input id="inline-company" name={HONEYPOT_FIELD} type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+        </div>
         <input name="name" type="text" required placeholder="Your name" className="flex-1 px-3 py-2.5 rounded-lg border border-gray-300 text-sm focus:border-brand-blue focus:outline-none" />
         <input name="email" type="email" required placeholder="Email address" className="flex-1 px-3 py-2.5 rounded-lg border border-gray-300 text-sm focus:border-brand-blue focus:outline-none" />
         <select name="timeline" className="px-3 py-2.5 rounded-lg border border-gray-300 text-sm focus:border-brand-blue focus:outline-none">

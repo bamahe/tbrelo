@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+import { HONEYPOT_FIELD } from '@/lib/bot-defense'
 
 // Cloudflare Turnstile site key
 const TURNSTILE_SITE_KEY = '0x4AAAAAADDNl0Hp6UpmQdO0'
@@ -22,6 +23,10 @@ export default function LeadForm({
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [errorMsg, setErrorMsg] = useState('')
   const formRef = useRef<HTMLFormElement>(null)
+
+  // When this form mounted. The server rejects anything filled in under
+  // three seconds, which no human does.
+  const renderedAt = useRef(Date.now())
   const turnstileRef = useRef<HTMLDivElement>(null)
 
   // Load Turnstile script once
@@ -53,6 +58,8 @@ export default function LeadForm({
       message: data.get('message') as string,
       timeline: data.get('timeline') as string,
       turnstileToken,
+      [HONEYPOT_FIELD]: (data.get(HONEYPOT_FIELD) as string) || '',
+      renderedAt: renderedAt.current,
     }
 
     try {
@@ -83,7 +90,12 @@ export default function LeadForm({
       </h3>
       <p className={`text-white/70 ${compact ? 'text-xs mb-4' : 'text-sm mb-6'}`}>{subtext}</p>
 
-      <form ref={formRef} onSubmit={handleSubmit} className="space-y-3">
+      <form ref={formRef} onSubmit={handleSubmit} className="relative space-y-3">
+        {/* Honeypot. Hidden from people and screen readers; bots fill it. */}
+        <div aria-hidden="true" className="absolute left-[-9999px] top-[-9999px] h-0 w-0 overflow-hidden">
+          <label htmlFor="lead-company">Company (leave blank)</label>
+          <input id="lead-company" name={HONEYPOT_FIELD} type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+        </div>
         <div className={compact ? '' : 'grid md:grid-cols-2 gap-3'}>
           <input name="name" type="text" required placeholder="Your name" className="w-full px-4 py-3 rounded-lg bg-white/10 text-white placeholder:text-white/40 border border-white/20 focus:border-brand-sky focus:outline-none text-sm" />
           <input name="email" type="email" required placeholder="Email address" className="w-full px-4 py-3 rounded-lg bg-white/10 text-white placeholder:text-white/40 border border-white/20 focus:border-brand-sky focus:outline-none text-sm" />
