@@ -3,8 +3,25 @@
 import { useState, useRef, useEffect } from 'react'
 import { HONEYPOT_FIELD } from '@/lib/bot-defense'
 
-// Cloudflare Turnstile site key
-const TURNSTILE_SITE_KEY = '0x4AAAAAADDNl0Hp6UpmQdO0'
+/*
+ * Cloudflare Turnstile site key.
+ *
+ * Read from the environment, because the hardcoded value below is currently
+ * WRONG for this site: it belongs to the "Bubba Launchpad" widget, whose
+ * domain allowlist does not include tbrelo.com. Turnstile therefore throws
+ * error 110200 here, the widget never mounts, and no token is produced.
+ *
+ * Fixing that needs a Cloudflare dashboard change (add tbrelo.com to a widget
+ * that has a free slot, e.g. widget "5"). Once that is done, set
+ * NEXT_PUBLIC_TURNSTILE_SITE_KEY on Vercel to that widget's key and redeploy
+ * instead of editing this file. NEXT_PUBLIC_* is inlined at build time, so a
+ * redeploy is required either way.
+ *
+ * Until then the form still works: the API enforces Turnstile only when a
+ * token is actually present and relies on lib/bot-defense.ts otherwise.
+ */
+const TURNSTILE_SITE_KEY =
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '0x4AAAAAADDNl0Hp6UpmQdO0'
 
 interface LeadFormProps {
   /** Heading above the form */

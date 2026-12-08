@@ -12,3 +12,8 @@ out/
 # Agent scratch logs. Never meant to be tracked.
 *.log
 .superpowers/
+.env*
+
+# Python bytecode from scripts/
+__pycache__/
+*.pyc
