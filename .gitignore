@@ -17,3 +17,6 @@ out/
 # Python bytecode from scripts/
 __pycache__/
 *.pyc
+
+# TypeScript incremental build cache, regenerated on every build
+tsconfig.tsbuildinfo
